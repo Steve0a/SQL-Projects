@@ -8,11 +8,17 @@ In this simulated Citigroup case study, the VP of Credit sends my team the follo
 
 ![Simulated email from James Henry, VP of Credit, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
 
-## Where I started
+## My project plan
 
-James suspected the notices were late, easy to miss or hard to understand. I started with a simpler question. **What did customers actually complain about?**
+Before writing SQL, I sketched a plan to test James’s assumptions against what customers reported.
 
-I built a PostgreSQL database to compare complaints across banks. My first SQL query for this question counts how often each issue appears and lists the five most common ones.
+![My plan was to define the issue, choose data, design the model, build and test the database, then analyze complaints with SQL.](./images/project-plan.svg)
+
+## How the data fits together
+
+I chose three public datasets. The CFPB records describe customer complaints. FDIC records identify the 50 largest banks by deposits and help match bank names across sources.
+
+![CFPB complaints, FDIC deposit rankings and BankFind records flow through bank matching and field checks into PostgreSQL for SQL analysis.](./images/data-pipeline.svg)
 
 ## Methods and skills
 
