@@ -1,14 +1,18 @@
 # Banking Customer Complaint Analysis Using SQL
 
-Why do some customers first notice a new fee or rate change on their statement?
+## The email that started the investigation
 
-I built a PostgreSQL database to investigate this question using public consumer complaints and U.S. bank records.
+A customer opens their statement and sees a new fee. **Why is this the first they’re hearing about it?**
 
-## Business problem
+In this simulated Citigroup case study, the VP of Credit sends my team the following request.
 
-In this simulated Citigroup case study, the VP of Credit asks which change would help customers most — earlier notices, a better way to reach them, or simpler wording.
+![Simulated email from James Henry, VP of Credit, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
 
-![Simulated email from the VP of Credit asking the analytics team to compare complaints across banks and identify what customers missed about account changes](images/business-problem.png)
+## Where I started
+
+James suspected the notices were late, easy to miss or hard to understand. I started with a simpler question. **What did customers actually complain about?**
+
+I built a PostgreSQL database to compare complaints across banks. My first SQL query for this question counts how often each issue appears and lists the five most common ones.
 
 ## Methods and skills
 
