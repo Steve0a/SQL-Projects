@@ -31,6 +31,12 @@ Before writing SQL, I sketched a plan to test James’s assumptions against what
 - **Database design** — Organized banks, products, complaints and responses into related tables in PostgreSQL.
 - **SQL** — Wrote queries to count common issues and match complaint submission channels with bank responses.
 
+### Initial database design (ERD)
+
+I used the bank ID to connect each complaint to a bank and the complaint ID to link it to the bank’s response. I added complaint channels in a later version.
+
+![Initial entity relationship diagram linking banks to branches, financial records, regulators and complaints, and each complaint to its response](./images/banking-erd.webp)
+
 ## Findings and next steps
 
 The database design and initial queries are documented. Complaint trends and peer comparisons still need verification.
