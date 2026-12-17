@@ -6,7 +6,9 @@ I built a PostgreSQL database to investigate this question using public consumer
 
 ## Business problem
 
-In this simulated Citigroup case study, the VP of Credit wants to know whether customers receive notices too late, miss them, or find them hard to understand.
+In this simulated Citigroup case study, the VP of Credit asks which change would help customers most — earlier notices, a better way to reach them, or simpler wording.
+
+![Simulated email from the VP of Credit asking the analytics team to compare complaints across banks and identify what customers missed about account changes](images/business-problem.png)
 
 ## Methods and skills
 
