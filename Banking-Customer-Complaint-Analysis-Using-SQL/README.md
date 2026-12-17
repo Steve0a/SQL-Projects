@@ -14,9 +14,15 @@ Before writing SQL, I sketched a plan to test James’s assumptions against what
 
 ![My plan was to define the issue, choose data, design the model, build and test the database, then analyze complaints with SQL.](./images/project-plan.svg)
 
-## How the data fits together
+## Datasets Used
 
-I chose three public datasets. The CFPB records describe customer complaints. FDIC records identify the 50 largest banks by deposits and help match bank names across sources.
+| Dataset | Why I chose it | Source |
+| --- | --- | --- |
+| Year-end consumer complaints | Identify what customers say they missed or misunderstood about account changes. | [CFPB complaint database](https://www.consumerfinance.gov/data-research/consumer-complaints/search/) |
+| Top 50 banks by deposits | Select the banks to compare based on total deposits. | [FDIC deposit rankings](https://banks.data.fdic.gov/bankfind-suite/SOD/summaryTables) |
+| Bank names and locations | Match complaints to the right bank when names differ across sources. | [FDIC BankFind](https://banks.data.fdic.gov/bankfind-suite/bankfind) |
+
+## How the data fits together
 
 ![CFPB complaints, FDIC deposit rankings and BankFind records flow through bank matching and field checks into PostgreSQL for SQL analysis.](./images/data-pipeline.svg)
 
@@ -24,7 +30,6 @@ I chose three public datasets. The CFPB records describe customer complaints. FD
 
 - **Database design** — Organized banks, products, complaints and responses into related tables in PostgreSQL.
 - **SQL** — Wrote queries to count common issues and match complaint submission channels with bank responses.
-- **Data sources** — Selected CFPB complaints and FDIC institution and deposit records to study the 50 largest U.S. banks by deposits.
 
 ## Findings and next steps
 
