@@ -110,3 +110,19 @@ WHERE in_march_csv
   )
 GROUP BY reported_company
 ORDER BY complaints DESC;
+
+-- 9. Check closure wording after running query 1 in this session.
+WITH closure_review AS (
+    SELECT complaint_id,
+           narrative ~* (
+               '\m(closed|closure|closing|canceled|terminated)\M' ||
+               '[^.!?]{0,60}\m(without|no) (any |prior |advance )*' ||
+               '(notice|notification|warning|notifying)\M'
+           ) AS direct_match
+    FROM boa_review
+    WHERE flagged AND complaint_issue = 'Closing an account'
+)
+SELECT COUNT(*) AS broad_flags,
+       COUNT(*) FILTER (WHERE direct_match) AS direct_matches,
+       COUNT(*) FILTER (WHERE NOT direct_match) AS needs_context
+FROM closure_review;

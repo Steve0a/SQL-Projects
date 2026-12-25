@@ -1,19 +1,40 @@
-# Banking Customer Complaint Analysis Using SQL
+# Bank of America | Did customers get advance notice?
+
+Simulated case study · PostgreSQL · Checking and savings accounts · Mar 2024–Mar 2025
+
+**20 of 368 closure narratives directly described a closure without warning.** The bank could start by checking those cases against its notice logs.
+
+[SQL](./scripts/07_business_analysis.sql) · [Evidence](#internal-questions) · [Peer comparison](#industry-comparison) · [Video (4:28)](./Project%20documents/Developing-Banking-Complaint-Database.mp4)
+
+<details>
+<summary>Original stakeholder email</summary>
 
 ![Simulated email from James Henry, VP of Credit at Bank of America, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
 
+The sample covers deposit accounts. It cannot establish how customers were notified of credit card rate or digital feature changes.
+
+</details>
+
 ## Internal questions
 
-**Where should Bank of America start?** Review the 39 flagged closures. Test earlier notices for planned closures where permitted.
+Of 5,058 complaints, 2,533 included a narrative. The initial search flagged **108 (4.26%)** for review.
 
-| Question | Finding |
+| Question | Result |
 | --- | --- |
-| How common were possible missed notices? | 108 of 2,533 narratives (4.26%) |
-| Which product had the most flags? | Checking accounts (89 of 108) |
-| Where did flags appear more often? | Closures (10.6%) vs. account management (2.8%) |
-| How did the rate change? | 4.73% in Q2 2024 to 3.59% in Q4 |
+| Which product had the most flags? | Checking accounts, 89 of 108 |
+| Where was the flag rate higher? | Closures, 39/368 (10.6%) vs. account management, 40/1,418 (2.8%) |
+| How did the flag rate change? | 4.73% in Q2 2024 to 3.59% in Q4 |
 
-[Data sets](./data%20sets/) · [Project documents](./Project%20documents/) · [Video (4:28)](./Project%20documents/Developing-Banking-Complaint-Database.mp4) · [Scripts](./scripts/) · [View SQL](./scripts/07_business_analysis.sql) · [Rerun the analysis](#rerun-the-analysis)
+**Why review 20 first?** The broad search also caught references to fees and freezes. A second check found 20 passages linking closure to missing notice, such as “my account had been closed without any prior notice.” The other 19 need context.
+
+These are customer reports. Only bank records can show whether a notice was sent. If gaps emerge, test earlier notices where permitted and track complaints per 1,000 affected accounts.
+
+<details>
+<summary>How the second check works</summary>
+
+[Query 9](./scripts/07_business_analysis.sql) looks for a closure term followed within 60 characters by wording such as “without notice” or “no warning,” without crossing a sentence break. It can miss reversed wording or longer descriptions. Both searches use published narratives, so neither estimates the rate among all customers.
+
+</details>
 
 <details>
 <summary>Products, issues and quarterly trends</summary>
@@ -77,6 +98,8 @@ Bank of America had the lowest closure share. Peer narratives were unavailable, 
 
 ## Data and methods
 
+[Data sets](./data%20sets/) · [Project documents](./Project%20documents/) · [Scripts](./scripts/) · [Rerun the analysis](#rerun-the-analysis)
+
 I removed 94 duplicates and used PostgreSQL to flag phrases like “without notice.” Each match needs review.
 
 [CFPB complaints](https://www.consumerfinance.gov/data-research/consumer-complaints/search/) · [FDIC deposit rankings](https://banks.data.fdic.gov/bankfind-suite/SOD/summaryTables) · [FDIC BankFind](https://banks.data.fdic.gov/bankfind-suite/bankfind)
@@ -101,7 +124,7 @@ I removed 94 duplicates and used PostgreSQL to flag phrases like “without noti
 
 ## Rerun the analysis
 
-**Scope:** Checking and savings complaints, March 25, 2024–March 21, 2025. Credit card rates and digital feature changes fall outside this analysis.
+Sample dates: March 25, 2024–March 21, 2025.
 
 <details>
 <summary>My pgAdmin walkthrough · 3 screenshots</summary>
@@ -125,7 +148,7 @@ I removed 94 duplicates and used PostgreSQL to flag phrases like “without noti
 
 Use `in_original_json` for Bank of America and `in_march_csv` for the March 25–29, 2024 peer sample. Keep both flags on shared IDs.
 
-Run scripts 03–06 for bank matching. In script 07, run queries 1–7 in one session. Query 8 runs independently. For new data, adjust dates, names and example IDs.
+Run scripts 03–06 for bank matching. In script 07, run queries 1–7 and 9 in one session. Query 8 runs independently. For new data, adjust dates, names and example IDs.
 
 | PostgreSQL type | Columns |
 | --- | --- |
@@ -149,7 +172,7 @@ FROM banking_final.complaints;
 
 ## Supporting SQL
 
-[All eight queries](./scripts/07_business_analysis.sql)
+[All nine queries](./scripts/07_business_analysis.sql)
 
 <details>
 <summary>1. Screen Bank of America narratives for possible missed notices</summary>
@@ -303,6 +326,28 @@ WHERE in_march_csv
   )
 GROUP BY reported_company
 ORDER BY complaints DESC;
+```
+
+</details>
+
+<details>
+<summary>9. Check closure wording against the broad screen</summary>
+
+```sql
+WITH closure_review AS (
+    SELECT complaint_id,
+           narrative ~* (
+               '\m(closed|closure|closing|canceled|terminated)\M' ||
+               '[^.!?]{0,60}\m(without|no) (any |prior |advance )*' ||
+               '(notice|notification|warning|notifying)\M'
+           ) AS direct_match
+    FROM boa_review
+    WHERE flagged AND complaint_issue = 'Closing an account'
+)
+SELECT COUNT(*) AS broad_flags,
+       COUNT(*) FILTER (WHERE direct_match) AS direct_matches,
+       COUNT(*) FILTER (WHERE NOT direct_match) AS needs_context
+FROM closure_review;
 ```
 
 </details>
