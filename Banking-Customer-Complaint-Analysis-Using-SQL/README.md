@@ -13,7 +13,7 @@
 | Where did flags appear more often? | Closures (10.6%) vs. account management (2.8%) |
 | How did the rate change? | 4.73% in Q2 2024 to 3.59% in Q4 |
 
-[Original datasets](./original-data/) · [View SQL](./04_business_analysis.sql) · [Rerun the analysis](#rerun-the-analysis)
+[Data sets](./data%20sets/) · [Scripts](./scripts/) · [View SQL](./scripts/07_business_analysis.sql) · [Rerun the analysis](#rerun-the-analysis)
 
 <details>
 <summary>Products, issues and quarterly trends</summary>
@@ -104,15 +104,15 @@ I removed 94 duplicates and used PostgreSQL to flag phrases like “without noti
 <details>
 <summary>My pgAdmin walkthrough · 3 screenshots</summary>
 
-**1. Create the tables.** The [analysis script](./04_business_analysis.sql) uses only `banking_final.complaints`.
+**1. Create the tables.** Run [01_create_tables.sql](./scripts/01_create_tables.sql) once in a fresh database. The [analysis script](./scripts/07_business_analysis.sql) uses only `banking_final.complaints`.
 
 ![Eight PostgreSQL tables with complaints highlighted](./images/pgadmin-tables.png)
 
-**2. Import the CSVs.** Enable **Header** to skip column names.
+**2. Import the [normalized CSVs](./data%20sets/Normalized%20datasets/)** with **Header** enabled. Start with `holding_companies`, then `bank_details`. Load `complaints` before `response` and `complaint_channel`.
 
 ![All eight imports marked Finished in pgAdmin](./images/pgadmin-imports.png)
 
-**3. Check the counts.** 5,058 Bank of America records + 815 March records − 94 duplicates = **5,779 unique complaints**.
+**3. Run [02_verify.sql](./scripts/02_verify.sql).** 5,058 Bank of America records + 815 March records − 94 duplicates = **5,779 unique complaints**.
 
 ![pgAdmin validation results showing 5,779 unique complaints and both source counts](./images/pgadmin-validation.png)
 
@@ -123,7 +123,7 @@ I removed 94 duplicates and used PostgreSQL to flag phrases like “without noti
 
 Use `in_original_json` for Bank of America and `in_march_csv` for the March 25–29, 2024 peer sample. Keep both flags on shared IDs.
 
-Run queries 1–7 in one session. Query 8 runs independently. For new data, adjust dates, names and example IDs.
+Run scripts 03–06 for bank matching. In script 07, run queries 1–7 in one session. Query 8 runs independently. For new data, adjust dates, names and example IDs.
 
 | PostgreSQL type | Columns |
 | --- | --- |
@@ -147,7 +147,7 @@ FROM banking_final.complaints;
 
 ## Supporting SQL
 
-[All eight queries](./04_business_analysis.sql)
+[All eight queries](./scripts/07_business_analysis.sql)
 
 <details>
 <summary>1. Screen Bank of America narratives for possible missed notices</summary>
