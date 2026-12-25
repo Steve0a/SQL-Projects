@@ -13,7 +13,7 @@
 | Where did flags appear more often? | Closures (10.6%) vs. account management (2.8%) |
 | How did the rate change? | 4.73% in Q2 2024 to 3.59% in Q4 |
 
-[Data sets](./data%20sets/) · [Scripts](./scripts/) · [View SQL](./scripts/07_business_analysis.sql) · [Rerun the analysis](#rerun-the-analysis)
+[Data sets](./data%20sets/) · [Project documents](./Project%20documents/) · [Video (4:28)](./Project%20documents/Developing-Banking-Complaint-Database.mp4) · [Scripts](./scripts/) · [View SQL](./scripts/07_business_analysis.sql) · [Rerun the analysis](#rerun-the-analysis)
 
 <details>
 <summary>Products, issues and quarterly trends</summary>
@@ -88,7 +88,9 @@ I removed 94 duplicates and used PostgreSQL to flag phrases like “without noti
 
 ![CFPB complaints, FDIC deposit rankings and BankFind records flow through bank matching and field checks into PostgreSQL for SQL analysis.](./images/data-pipeline.svg)
 
-![Initial entity relationship diagram linking banks to branches, financial records, regulators and complaints, and each complaint to its response](./images/banking-erd.webp)
+![Final eight-table PostgreSQL ERD](./Project%20documents/ERD/ERD%20Complaints_DB.webp)
+
+[Logical model](./Project%20documents/ERD/Logical%20model.pdf) · [Physical model](./Project%20documents/ERD/Physical%20model.pdf) · [Data dictionary](./Project%20documents/Data%20dictionary/Data%20dictionary.xlsx) · [Preview](./Project%20documents/Data%20dictionary/Preview.png)
 
 </details>
 
