@@ -99,13 +99,31 @@ I removed 94 duplicates and used PostgreSQL to flag phrases like “without noti
 
 ## Rerun the analysis
 
-<details>
-<summary>PostgreSQL setup and data checks</summary>
+**Scope:** Checking and savings complaints, March 25, 2024–March 21, 2025. Credit card rates and digital feature changes fall outside this analysis.
 
-1. Load CFPB checking and savings complaints into `banking_final.complaints`. Enable CSV headers.
-2. Flag Bank of America records (Mar 25, 2024–Mar 21, 2025) with `in_original_json` and all banks (Mar 25–29, 2024) with `in_march_csv`. Keep both flags on overlapping IDs.
-3. Check for 5,779 unique IDs (5,058 + 815 − 94). New downloads may differ.
-4. Run [queries 1–7](./04_business_analysis.sql) in one session. Query 8 runs independently. Adjust names, dates and example IDs for new samples.
+<details>
+<summary>My pgAdmin walkthrough · 3 screenshots</summary>
+
+**1. Create the tables.** The [analysis script](./04_business_analysis.sql) uses only `banking_final.complaints`.
+
+![Eight PostgreSQL tables with complaints highlighted](./images/pgadmin-tables.png)
+
+**2. Import the CSVs.** Enable **Header** to skip column names.
+
+![All eight imports marked Finished in pgAdmin](./images/pgadmin-imports.png)
+
+**3. Check the counts.** 5,058 Bank of America records + 815 March records − 94 duplicates = **5,779 unique complaints**.
+
+![pgAdmin validation results showing 5,779 unique complaints and both source counts](./images/pgadmin-validation.png)
+
+</details>
+
+<details>
+<summary>Required columns and validation SQL</summary>
+
+Use `in_original_json` for Bank of America and `in_march_csv` for the March 25–29, 2024 peer sample. Keep both flags on shared IDs.
+
+Run queries 1–7 in one session. Query 8 runs independently. For new data, adjust dates, names and example IDs.
 
 | PostgreSQL type | Columns |
 | --- | --- |
