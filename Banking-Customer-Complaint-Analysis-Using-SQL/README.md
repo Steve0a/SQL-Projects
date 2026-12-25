@@ -1,5 +1,11 @@
 # Banking Customer Complaint Analysis Using SQL
 
+## Business problem
+
+![Simulated email from James Henry, VP of Credit at Bank of America, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
+
+## Executive summary
+
 **Where should Bank of America improve customer notices first?**
 
 Start with **account closures**. Possible missed notices appeared in **10.6%** of closure narratives versus **2.8%** of account management narratives.
@@ -13,16 +19,7 @@ Start with **account closures**. Possible missed notices appeared in **10.6%** o
 
 **Recommendation:** Review the 39 flagged closure complaints, then test earlier notices for planned closures where permitted. Track complaints per 1,000 affected accounts.
 
-[Internal findings](#internal-questions) · [Industry comparison](#industry-comparison) · [Methods](#data-and-methods) · [PostgreSQL code](./04_business_analysis.sql)
-
-<details>
-<summary>Business problem and simulated email from the VP of Credit</summary>
-
-Why do some customers first learn about a fee when they see their statement? In this simulated Bank of America case study, the VP of Credit asks whether earlier notices, clearer wording or different delivery channels would help.
-
-![Simulated email from James Henry, VP of Credit at Bank of America, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
-
-</details>
+[Internal findings](#internal-questions) · [Industry comparison](#industry-comparison) · [Methods](#data-and-methods) · [Challenges](#challenges) · [Rerun the analysis](#rerun-the-analysis) · [PostgreSQL code](./04_business_analysis.sql)
 
 ## Internal questions
 
@@ -118,6 +115,48 @@ I combined 5,058 Bank of America records with 815 March records. The samples sha
 ### Initial database design
 
 ![Initial entity relationship diagram linking banks to branches, financial records, regulators and complaints, and each complaint to its response](./images/banking-erd.webp)
+
+</details>
+
+## Challenges
+
+| Challenge | How I handled it |
+| --- | --- |
+| The two samples shared 94 complaints. | I kept one row per complaint ID and marked both sources. |
+| Different banks shared the same name. | I left ambiguous matches unresolved. Eleven institutions used “Citizens Bank.” |
+| A customer might quote a policy that says “without notice.” | I counted keyword matches as leads for review. They cannot confirm a missed notice. |
+| Peer complaints lacked customer narratives. | I compared closure shares over the same five days. The data cannot tell us which bank communicated better. |
+
+## Rerun the analysis
+
+The repository includes the analysis SQL. You’ll need your own [CFPB complaint data](https://www.consumerfinance.gov/data-research/consumer-complaints/search/) and a PostgreSQL table. New downloads may differ from the original sample.
+
+1. **Use the same scope.** Select checking and savings complaints. Use March 25, 2024–March 21, 2025 for Bank of America and March 25–29, 2024 for the multi-company sample.
+2. **Prepare `banking_final.complaints`.** Keep one row per `complaint_id`. Set `in_original_json` for the Bank of America sample and `in_march_csv` for the five-day sample. An overlapping record gets both flags. Keep its narrative.
+3. **Check the import.** In pgAdmin, enable **Header** for CSVs with column names. The original samples produced 5,779 unique IDs (5,058 + 815 − 94).
+4. **Run the [SQL script](./04_business_analysis.sql)** in one session. Query 1 creates a temporary view. If you reconnect, run it again before queries 2–7. Query 8 runs independently.
+5. **Adapt the filters.** For a new sample, check company names in queries 1 and 8, dates in queries 5 and 8, and example IDs in query 6. Review flagged text before drawing conclusions.
+
+<details>
+<summary>Required columns and sample checks</summary>
+
+| PostgreSQL type | Columns |
+| --- | --- |
+| Integer or bigint | `complaint_id` (primary key) |
+| Date | `date_received` |
+| Text | `reported_company`, `product`, `sub_product`, `complaint_issue`, `narrative` |
+| Boolean | `in_original_json`, `in_march_csv` |
+
+```sql
+SELECT COUNT(*) AS rows_loaded,
+       COUNT(DISTINCT complaint_id) AS unique_ids,
+       COUNT(*) FILTER (WHERE in_original_json) AS bank_sample,
+       COUNT(*) FILTER (WHERE in_march_csv) AS peer_sample,
+       COUNT(*) FILTER (
+           WHERE in_original_json AND in_march_csv
+       ) AS overlap
+FROM banking_final.complaints;
+```
 
 </details>
 
