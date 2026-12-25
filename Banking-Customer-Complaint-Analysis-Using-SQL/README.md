@@ -13,7 +13,7 @@
 | Where did flags appear more often? | Closures (10.6%) vs. account management (2.8%) |
 | How did the rate change? | 4.73% in Q2 2024 to 3.59% in Q4 |
 
-[View SQL](./04_business_analysis.sql) · [Rerun the analysis](#rerun-the-analysis)
+[Original datasets](./original-data/) · [View SQL](./04_business_analysis.sql) · [Rerun the analysis](#rerun-the-analysis)
 
 <details>
 <summary>Products, issues and quarterly trends</summary>
