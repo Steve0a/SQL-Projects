@@ -4,9 +4,9 @@
 
 A customer opens their statement and sees a new fee. **Why is this the first they’re hearing about it?**
 
-In this simulated Citigroup case study, the VP of Credit sends my team the following request.
+In this simulated Bank of America case study, the VP of Credit sends my team the following request.
 
-![Simulated email from James Henry, VP of Credit, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
+![Simulated email from James Henry, VP of Credit at Bank of America, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
 
 ## My project plan
 
