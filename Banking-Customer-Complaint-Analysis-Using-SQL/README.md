@@ -1,35 +1,22 @@
 # Banking Customer Complaint Analysis Using SQL
 
-## Business problem
-
 ![Simulated email from James Henry, VP of Credit at Bank of America, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
-
-## Executive summary
-
-**Where should Bank of America improve customer notices first?**
-
-Start with **account closures**. Possible missed notices appeared in **10.6%** of closure narratives versus **2.8%** of account management narratives.
-
-| Business question | Finding |
-| --- | --- |
-| How common were missed notice reports? | 108 of 2,533 narratives (4.26%) matched the search. Each needs review. |
-| Which product stood out? | Checking accounts generated 89 of 108 flags (82.4%). |
-| How did the rate change? | It fell from 4.73% in Q2 2024 to 3.59% in Q4. |
-| How did peers compare? | Closures made up 11.7% of Bank of America complaints, 13.3% at Wells Fargo and 23.5% at JPMorgan Chase during March 25–29, 2024. |
-
-**Recommendation:** Review the 39 flagged closure complaints, then test earlier notices for planned closures where permitted. Track complaints per 1,000 affected accounts.
-
-[Internal findings](#internal-questions) · [Industry comparison](#industry-comparison) · [Methods](#data-and-methods) · [Challenges](#challenges) · [Rerun the analysis](#rerun-the-analysis) · [PostgreSQL code](./04_business_analysis.sql)
 
 ## Internal questions
 
-### How often did customers report a possible missed notice?
+**Where should Bank of America start?** Review the 39 flagged closures. Test earlier notices for planned closures where permitted.
 
-Of 5,058 Bank of America complaints, 2,533 included a customer narrative. **108 of those narratives (4.26%)** contained phrases such as “without notice” or “never notified.” A match can also come from quoted policy language.
+| Question | Finding |
+| --- | --- |
+| How common were possible missed notices? | 108 of 2,533 narratives (4.26%) |
+| Which product had the most flags? | Checking accounts (89 of 108) |
+| Where did flags appear more often? | Closures (10.6%) vs. account management (2.8%) |
+| How did the rate change? | 4.73% in Q2 2024 to 3.59% in Q4 |
 
-The sample covers checking and savings products from March 25, 2024 through March 21, 2025. It cannot answer the email’s broader questions about credit card rates or digital feature changes.
+[View SQL](./04_business_analysis.sql) · [Rerun the analysis](#rerun-the-analysis)
 
-### Which products accounted for the most flags?
+<details>
+<summary>Products, issues and quarterly trends</summary>
 
 | Product | Flags | Share of all flags |
 | --- | ---: | ---: |
@@ -37,8 +24,6 @@ The sample covers checking and savings products from March 25, 2024 through Marc
 | Other services | 10 | 9.3% |
 | Savings | 6 | 5.6% |
 | Certificates of deposit | 3 | 2.8% |
-
-### Which issues had the highest flag rates?
 
 | Issue | Flags | Narratives | Flag rate |
 | --- | ---: | ---: | ---: |
@@ -49,9 +34,7 @@ The sample covers checking and savings products from March 25, 2024 through Marc
 | Account opening | 5 | 220 | 2.3% |
 | Credit report use | 2 | 8 | 25.0% |
 
-Account management and closures had similar flag counts, but closures had far fewer narratives. The credit report category had only eight narratives, too few for a reliable comparison.
-
-### Did the rate change?
+Only eight narratives covered credit report use.
 
 | 2024 | Flags | Narratives | Flag rate |
 | --- | ---: | ---: | ---: |
@@ -59,9 +42,10 @@ Account management and closures had similar flag counts, but closures had far fe
 | Q3 | 31 | 667 | 4.65% |
 | Q4 | 24 | 669 | 3.59% |
 
-The rate fell **1.14 percentage points** from Q2 to Q4. Too few complaints included narratives in early 2025 to tell whether the decline continued.
+</details>
 
-### What did customers say they missed?
+<details>
+<summary>Customer examples and recommended tests</summary>
 
 | Complaint ID | Customer account (summarized) |
 | --- | --- |
@@ -71,21 +55,17 @@ The rate fell **1.14 percentage points** from Q2 to Q4. Too few complaints inclu
 | 11384086 | Fees began after the balance fell below a minimum. |
 | 10933725 | Reported a closure without an explanation. |
 
-### What should the bank test first?
-
 | Priority | Action | Measure |
 | --- | --- | --- |
 | 1. Timing | Give earlier notice of planned closures and fees where allowed. | Complaints per 1,000 affected accounts |
 | 2. Wording | Explain what changes, when and what to do. | Customer understanding |
 | 3. Delivery | Test an extra opt-in alert. | Delivery rate |
 
-Test one change at a time against the current process. A complaint’s submission channel tells us how the customer contacted the CFPB, not how the bank delivered a notice.
+</details>
 
 ## Industry comparison
 
-### How did Bank of America compare with peers?
-
-I compared the same five days for all three banks, March 25–29, 2024. The last column shows the share of each bank’s complaints about account closures.
+Account closures as a share of complaints, March 25–29, 2024.
 
 | Bank | Complaints | Closures | Closure share |
 | --- | ---: | ---: | ---: |
@@ -93,26 +73,20 @@ I compared the same five days for all three banks, March 25–29, 2024. The last
 | JPMorgan Chase | 119 | 28 | 23.5% |
 | Wells Fargo | 90 | 12 | 13.3% |
 
-Bank of America had the lowest closure share in this sample. Without peer narratives or customer counts, we can’t compare notice quality or complaint rates per customer.
+Bank of America had the lowest closure share. Peer narratives were unavailable, so notice quality remains unknown.
 
 ## Data and methods
 
+I removed 94 duplicates and used PostgreSQL to flag phrases like “without notice.” Each match needs review.
+
+[CFPB complaints](https://www.consumerfinance.gov/data-research/consumer-complaints/search/) · [FDIC deposit rankings](https://banks.data.fdic.gov/bankfind-suite/SOD/summaryTables) · [FDIC BankFind](https://banks.data.fdic.gov/bankfind-suite/bankfind)
+
 <details>
-<summary>Project plan, data sources and database design</summary>
+<summary>Project plan, pipeline and database design</summary>
 
 ![My plan was to define the issue, choose data, design the model, build and test the database, then analyze complaints with SQL.](./images/project-plan.svg)
 
-| Source | Use |
-| --- | --- |
-| [CFPB complaints](https://www.consumerfinance.gov/data-research/consumer-complaints/search/) | Screen customer narratives and compare complaint categories. |
-| [FDIC deposit rankings](https://banks.data.fdic.gov/bankfind-suite/SOD/summaryTables) | Identify the 50 largest banking groups by deposits. |
-| [FDIC BankFind](https://banks.data.fdic.gov/bankfind-suite/bankfind) | Check bank names and certificate numbers. |
-
-I combined 5,058 Bank of America records with 815 March records. The samples shared 94 complaint IDs, leaving 5,779 unique complaints. I kept both source flags so each analysis uses the right reporting period.
-
 ![CFPB complaints, FDIC deposit rankings and BankFind records flow through bank matching and field checks into PostgreSQL for SQL analysis.](./images/data-pipeline.svg)
-
-### Initial database design
 
 ![Initial entity relationship diagram linking banks to branches, financial records, regulators and complaints, and each complaint to its response](./images/banking-erd.webp)
 
@@ -120,25 +94,18 @@ I combined 5,058 Bank of America records with 815 March records. The samples sha
 
 ## Challenges
 
-| Challenge | How I handled it |
-| --- | --- |
-| The two samples shared 94 complaints. | I kept one row per complaint ID and marked both sources. |
-| Different banks shared the same name. | I left ambiguous matches unresolved. Eleven institutions used “Citizens Bank.” |
-| A customer might quote a policy that says “without notice.” | I counted keyword matches as leads for review. They cannot confirm a missed notice. |
-| Peer complaints lacked customer narratives. | I compared closure shares over the same five days. The data cannot tell us which bank communicated better. |
+- **Ambiguous names:** 11 banks shared “Citizens Bank.” I left those matches unresolved.
+- **Missing text:** Only 2,533 of 5,058 Bank of America complaints included narratives.
 
 ## Rerun the analysis
 
-The repository includes the analysis SQL. You’ll need your own [CFPB complaint data](https://www.consumerfinance.gov/data-research/consumer-complaints/search/) and a PostgreSQL table. New downloads may differ from the original sample.
-
-1. **Use the same scope.** Select checking and savings complaints. Use March 25, 2024–March 21, 2025 for Bank of America and March 25–29, 2024 for the multi-company sample.
-2. **Prepare `banking_final.complaints`.** Keep one row per `complaint_id`. Set `in_original_json` for the Bank of America sample and `in_march_csv` for the five-day sample. An overlapping record gets both flags. Keep its narrative.
-3. **Check the import.** In pgAdmin, enable **Header** for CSVs with column names. The original samples produced 5,779 unique IDs (5,058 + 815 − 94).
-4. **Run the [SQL script](./04_business_analysis.sql)** in one session. Query 1 creates a temporary view. If you reconnect, run it again before queries 2–7. Query 8 runs independently.
-5. **Adapt the filters.** For a new sample, check company names in queries 1 and 8, dates in queries 5 and 8, and example IDs in query 6. Review flagged text before drawing conclusions.
-
 <details>
-<summary>Required columns and sample checks</summary>
+<summary>PostgreSQL setup and data checks</summary>
+
+1. Load CFPB checking and savings complaints into `banking_final.complaints`. Enable CSV headers.
+2. Flag Bank of America records (Mar 25, 2024–Mar 21, 2025) with `in_original_json` and all banks (Mar 25–29, 2024) with `in_march_csv`. Keep both flags on overlapping IDs.
+3. Check for 5,779 unique IDs (5,058 + 815 − 94). New downloads may differ.
+4. Run [queries 1–7](./04_business_analysis.sql) in one session. Query 8 runs independently. Adjust names, dates and example IDs for new samples.
 
 | PostgreSQL type | Columns |
 | --- | --- |
@@ -162,9 +129,7 @@ FROM banking_final.complaints;
 
 ## Supporting SQL
 
-[Open the full PostgreSQL script](./04_business_analysis.sql). Run the first query in the same session as the other internal queries. It creates a temporary view. The peer comparison runs independently.
-
-**Required table:** `banking_final.complaints` with complaint IDs, dates, reported companies, product and issue fields, narratives and the two sample flags.
+[All eight queries](./04_business_analysis.sql)
 
 <details>
 <summary>1. Screen Bank of America narratives for possible missed notices</summary>
