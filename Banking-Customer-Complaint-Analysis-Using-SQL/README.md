@@ -1,14 +1,28 @@
 # Banking Customer Complaint Analysis Using SQL
 
-**Customers mentioned possible missed notices nearly four times as often in account closure complaints (10.6%) as in account management complaints (2.8%).** I’d start by reviewing the 39 flagged closure complaints.
+**Where should Bank of America improve customer notices first?**
 
-[Internal questions](#internal-questions) · [Industry comparison](#industry-comparison) · [PostgreSQL queries](./04_business_analysis.sql)
+Start with **account closures**. Possible missed notices appeared in **10.6%** of closure narratives versus **2.8%** of account management narratives.
 
-## Business problem
+| Business question | Finding |
+| --- | --- |
+| How common were missed notice reports? | 108 of 2,533 narratives (4.26%) matched the search. Each needs review. |
+| Which product stood out? | Checking accounts generated 89 of 108 flags (82.4%). |
+| How did the rate change? | It fell from 4.73% in Q2 2024 to 3.59% in Q4. |
+| How did peers compare? | Closures made up 11.7% of Bank of America complaints, 13.3% at Wells Fargo and 23.5% at JPMorgan Chase during March 25–29, 2024. |
+
+**Recommendation:** Review the 39 flagged closure complaints, then test earlier notices for planned closures where permitted. Track complaints per 1,000 affected accounts.
+
+[Internal findings](#internal-questions) · [Industry comparison](#industry-comparison) · [Methods](#data-and-methods) · [PostgreSQL code](./04_business_analysis.sql)
+
+<details>
+<summary>Business problem and simulated email from the VP of Credit</summary>
 
 Why do some customers first learn about a fee when they see their statement? In this simulated Bank of America case study, the VP of Credit asks whether earlier notices, clearer wording or different delivery channels would help.
 
 ![Simulated email from James Henry, VP of Credit at Bank of America, asking the team to compare banks and investigate late, missed or confusing account notices](./images/business-problem.png)
+
+</details>
 
 ## Internal questions
 
